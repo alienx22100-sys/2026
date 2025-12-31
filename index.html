@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>2026 | Interstellar Odyssey</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;900&display=swap');
+
+        body, html {
+            margin: 0; padding: 0;
+            background: #000;
+            color: #fff;
+            height: 100%; width: 100%;
+            overflow: hidden;
+            font-family: 'Montserrat', sans-serif;
+            touch-action: none;
+        }
+
+        canvas { position: fixed; top: 0; left: 0; z-index: 1; }
+
+        #gate {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #000;
+            transition: opacity 1s;
+        }
+
+        .input-box {
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid rgba(255,255,255,0.4);
+            color: #fff;
+            font-size: 1.1rem;
+            text-align: center;
+            padding: 10px;
+            margin-bottom: 30px;
+            outline: none;
+            width: 70%;
+            max-width: 280px;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        .btn {
+            background: #fff;
+            color: #000;
+            border: none;
+            padding: 12px 40px;
+            font-weight: 900;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+
+        .viewport {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .txt {
+            position: absolute;
+            opacity: 0;
+            width: 90%;
+            font-weight: 300;
+            font-size: 5vmin;
+            transition: opacity 0.8s;
+        }
+
+        #cd {
+            font-size: 30vmin;
+            font-weight: 900;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.4s ease;
+        }
+
+        .final-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .year {
+            font-size: 18vmin;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            opacity: 0;
+            margin: 0;
+            transition: opacity 2s;
+        }
+
+        .personal-msg {
+            font-size: 4vmin;
+            font-weight: 300;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            margin-top: 20px;
+            opacity: 0;
+            color: rgba(255,255,255,0.7);
+            transition: opacity 3s ease;
+        }
+
+        #flash {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #fff; opacity: 0; z-index: 500; pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="stars"></canvas>
+    <div id="flash"></div>
+
+    <audio id="bgMusic" src="interstellarp.m4a"></audio>
+
+    <div id="gate">
+        <input type="text" id="name" class="input-box" placeholder="ENTER NAME" autocomplete="off">
+        <button class="btn" onclick="go()">LAUNCH TO 2026</button>
+    </div>
+
+    <div class="viewport">
+        <div id="m1" class="txt">The universe is shifting.</div>
+        <div id="m2" class="txt">Prepare yourself, <span id="uName"></span>.</div>
+        
+        <div id="cd"></div>
+
+        <div class="final-container">
+            <h1 id="y26" class="year">2026</h1>
+            <div id="pMsg" class="personal-msg">It's your time, <span id="uNameFinal"></span></div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('stars');
+        const ctx = canvas.getContext('2d');
+        const music = document.getElementById('bgMusic'); // مرجع للأغنية
+        let stars = [];
+        let speed = 1;
+        let warp = false;
+
+        function init() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            stars = [];
+            for (let i = 0; i < 800; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width - canvas.width / 2,
+                    y: Math.random() * canvas.height - canvas.height / 2,
+                    z: Math.random() * canvas.width
+                });
+            }
+        }
+
+        function draw() {
+            ctx.fillStyle = "black";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+
+            stars.forEach(s => {
+                s.z -= speed;
+                if (s.z <= 0) s.z = canvas.width;
+
+                const x = (s.x / s.z) * cx + cx;
+                const y = (s.y / s.z) * cy + cy;
+                const r = (1 - s.z / canvas.width) * 2.5;
+
+                if (warp && speed > 8) {
+                    ctx.strokeStyle = `rgba(255, 255, 255, ${1 - s.z / canvas.width})`;
+                    ctx.lineWidth = r;
+                    ctx.beginPath();
+                    ctx.moveTo(x, y);
+                    const pz = s.z + speed;
+                    ctx.lineTo((s.x / pz) * cx + cx, (s.y / pz) * cy + cy);
+                    ctx.stroke();
+                } else {
+                    ctx.fillStyle = `rgba(255, 255, 255, ${1 - s.z / canvas.width})`;
+                    ctx.beginPath();
+                    ctx.arc(x, y, r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+            requestAnimationFrame(draw);
+        }
+
+        async function go() {
+            // تشغيل الموسيقى فور الضغط
+            music.play().catch(e => console.log("Audio play failed", e));
+
+            const userName = document.getElementById('name').value || "Traveler";
+            document.getElementById('uName').innerText = userName;
+            document.getElementById('uNameFinal').innerText = userName;
+            
+            document.getElementById('gate').style.opacity = '0';
+            setTimeout(() => { document.getElementById('gate').style.display = 'none'; }, 1000);
+
+            const wait = ms => new Promise(r => setTimeout(r, ms));
+            await wait(1500);
+
+            for(let i=1; i<=2; i++){
+                const m = document.getElementById('m'+i);
+                m.style.opacity = '1';
+                await wait(2500);
+                m.style.opacity = '0';
+                await wait(800);
+            }
+
+            const countBox = document.getElementById('cd');
+            warp = true;
+            for(let i=4; i>=1; i--) {
+                countBox.innerText = i;
+                countBox.style.opacity = '1';
+                countBox.style.transform = 'scale(1)';
+                speed += 12;
+                await wait(900);
+                countBox.style.opacity = '0';
+                countBox.style.transform = 'scale(0.8)';
+                await wait(100);
+            }
+
+            const flash = document.getElementById('flash');
+            flash.style.opacity = '1';
+            await wait(600);
+
+            warp = false; 
+            speed = 0.3;
+            document.getElementById('y26').style.opacity = '1';
+            
+            setTimeout(() => {
+                document.getElementById('pMsg').style.opacity = '1';
+            }, 1000);
+
+            flash.style.transition = 'opacity 4s';
+            flash.style.opacity = '0';
+        }
+
+        init();
+        draw();
+        window.addEventListener('resize', init);
+    </script>
+</body>
+</html>

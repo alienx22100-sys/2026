@@ -1,0 +1,64 @@
+:root {
+    --primary: #00FF41;
+    --danger: #FF3B30;
+    --bg: #000000;
+}
+
+body, html {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--primary);
+    font-family: 'Courier New', Courier, monospace;
+    overflow: hidden;
+    height: 100vh;
+}
+
+#experience-canvas {
+    position: fixed; top: 0; left: 0; z-index: 1;
+}
+
+#ui-layer {
+    position: relative; z-index: 10;
+    height: 100vh; display: flex;
+    align-items: center; justify-content: center;
+    text-align: center;
+}
+
+.main-btn {
+    background: transparent;
+    border: 1px solid var(--primary);
+    color: var(--primary);
+    padding: 15px 40px;
+    font-size: 1.2rem;
+    cursor: crosshair;
+    transition: all 0.3s;
+    letter-spacing: 5px;
+    margin-top: 20px;
+}
+
+.main-btn:hover {
+    background: var(--primary);
+    color: black;
+    box-shadow: 0 0 20px var(--primary);
+}
+
+.hidden { display: none; opacity: 0; }
+
+#year-display {
+    font-size: 8rem;
+    margin: 0;
+    text-shadow: 0 0 30px rgba(255,255,255,0.8);
+    color: white;
+}
+
+/* تأثير الـ Glitch */
+.glitch-text {
+    animation: glitch 1s linear infinite;
+}
+
+@keyframes glitch {
+    2%, 64% { transform: translate(2px,0) skew(0deg); }
+    4%, 60% { transform: translate(-2px,0) skew(0deg); }
+    62% { transform: translate(0,0) skew(5deg); }
+}
+
